@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="How a low-cost MBot uses camera images, 2D lidar, and object perception to build a prototype 3D semantic map.">
+    <title>Semantic Mapping Using a Low-Cost Bot | Arnav Yadavilli</title>
+    <link rel="stylesheet" href="../../css/base/style.css">
+</head>
+<body class="project-detail-page">
+    <header class="site-header">
+        <p class="h1"><a href="../../index.html">Arnav Yadavilli</a></p>
+        <nav class="navbar" aria-label="Main">
+            <ul>
+                <li><a href="../../index.html#projects" class="nav-link">Projects</a></li>
+                <li><a href="vla-journal.html" class="nav-link">Research Journal</a></li>
+                <li><a href="../../index.html#resume" class="nav-link">Résumé</a></li>
+                <li class="nav-contact"><a href="mailto:yarnav@umich.edu" class="nav-link">Email</a></li>
+                <li class="nav-contact"><a href="https://www.linkedin.com/in/arnav-yadavilli-535306277" class="nav-link">LinkedIn</a></li>
+                <li class="nav-contact"><a href="https://github.com/pranceraz" class="nav-link">GitHub</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main class="main-content-area case-study">
+        <article class="project-content">
+            <header class="case-intro project-overview">
+                <p class="project-type">In progress · Robot perception</p>
+                <h1>Semantic Mapping Using a Low-Cost Bot</h1>
+                <p>We built a prototype that maps a room from a low-cost MBot equipped with a 640 × 480 RGB camera, a 2D lidar, and wheel odometry. The map identifies objects and describes spatial relationships, such as a cabinet on a workbench.</p>
+                <a href="https://github.com/shaunak-roy/MultiSG" class="button">View source on GitHub</a>
+            </header>
+            <section aria-labelledby="pipeline">
+                <h2 id="pipeline">From robot observations to objects</h2>
+                <ol class="method-grid">
+                    <li>
+                        <h3>Record the room</h3>
+                        <p>The MBot captures RGB frames as it moves. We record the robot’s odometry pose and the closest lidar scan for each frame. We calibrate the camera with a checkerboard and use lidar scan matching to correct drift in the wheel odometry.</p>
+                    </li>
+                    <li>
+                        <h3>Correct the depth scale</h3>
+                        <p>Depth Anything V2 estimates dense depth from each image. With the camera just 7 cm above the floor, nearby objects initially appeared too far away. We project lidar returns into the image and use the floor geometry as a second reference to correct depth frame by frame.</p>
+                    </li>
+                    <li>
+                        <h3>Build the scene graph</h3>
+                        <p>We export the RGB images, calibrated depth, and corrected poses to DovSG. It uses segmentation masks and CLIP features to describe detections, merges observations across frames into 3D object instances, and infers spatial relationships.</p>
+                    </li>
+                </ol>
+            </section>
+            <section aria-labelledby="results">
+                <h2 id="results">Results from one room run</h2>
+                <p>On the recorded run <code>room_run1</code>, calibration yielded a reported 2.4% depth error for held-out points within 1.5 m after calibration with the ViT-L model. Across all held-out points, the error was about 11%.</p>
+                <p>The prototype produced 81 object instances and 11 object-on-object relationships. In a small retrieval check, CLIP returned the right kind of object for four of six text queries.</p>
+                <p><a class="text-link" href="https://github.com/shaunak-roy/MultiSG#why-calibration-is-needed">See the calibration method and results</a></p>
+            </section>
+            <section aria-labelledby="next">
+                <h2 id="next">Where the map needs work</h2>
+                <p>Some objects appeared as several separate instances, and some large objects were mislabeled. A hand-labeled inventory with object positions would let us measure detection precision, recall, and localization error and test whether better merging reduces duplicates.</p>
+            </section>
+            <p class="back-to-work"><a class="text-link" href="../../index.html#multi-sg">Back to work</a></p>
+        </article>
+    </main>
+    <footer class="site-footer">
+        <p>&copy; Arnav Yadavilli</p>
+        <nav class="footer-contact" aria-label="Contact and profiles">
+            <ul>
+                <li><a href="mailto:yarnav@umich.edu">Email</a></li>
+                <li><a href="https://www.linkedin.com/in/arnav-yadavilli-535306277">LinkedIn</a></li>
+                <li><a href="https://github.com/pranceraz">GitHub</a></li>
+            </ul>
+        </nav>
+    </footer>
+</body>
+</html>
