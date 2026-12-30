@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="How a low-cost MBot uses camera images, 2D lidar, and object perception to build a prototype 3D semantic map.">
-    <title>Semantic Mapping Using a Low-Cost Bot | Arnav Yadavilli</title>
+    <meta name="description" content="LiteMap builds 3D semantic maps with one RGB camera and a 2D lidar. See the MBot’s depth estimates, maps and object labels from a maze and a lab.">
+    <title>LiteMap · Semantic Mapping | Arnav Yadavilli</title>
     <link rel="stylesheet" href="../../css/base/style.css">
+    <link rel="stylesheet" href="../../css/litemap.css">
 </head>
 <body class="project-detail-page">
     <header class="site-header">
@@ -24,37 +25,171 @@
     <main class="main-content-area case-study">
         <article class="project-content">
             <header class="case-intro project-overview">
-                <p class="project-type">In progress · Robot perception</p>
-                <h1>Semantic Mapping Using a Low-Cost Bot</h1>
-                <p>We built a prototype that maps a room from a low-cost MBot equipped with a 640 × 480 RGB camera, a 2D lidar, and wheel odometry. The map identifies objects and describes spatial relationships, such as a cabinet on a workbench.</p>
-                <a href="https://github.com/shaunak-roy/MultiSG" class="button">View source on GitHub</a>
+                <div>
+                    <p class="project-type">Completed · ROB 535 · University of Michigan</p>
+                    <h1>LiteMap</h1>
+                    <p><strong>Open-vocabulary semantic mapping with one camera and a 2D lidar</strong></p>
+                    <p>Can a low-cost robot find a bucket if you ask for one by name? LiteMap estimated the bucket’s distance to within 2 cm of the lidar reading. The final map called it a “bin.”</p>
+                    <p class="case-credit">A team project by Siddhartha Kundu, Arnav Yadavilli, Shaunak Roy and Jihao Zheng.</p>
+                    <a href="../documents/LiteMap.pdf" class="button">Read the report (PDF)</a>
+                    <a href="https://github.com/shaunak-roy/LiteMap" class="button button--outline">View code</a>
+                </div>
+                <img src="../img/litemap/mbot.jpg" width="623" height="829" alt="The MBot with a 2D lidar on top and an RGB camera 7 cm above the floor">
             </header>
+
             <section aria-labelledby="pipeline">
-                <h2 id="pipeline">From robot observations to objects</h2>
-                <ol class="method-grid">
-                    <li>
-                        <h3>Record the room</h3>
-                        <p>The MBot captures RGB frames as it moves. We record the robot’s odometry pose and the closest lidar scan for each frame. We calibrate the camera with a checkerboard and use lidar scan matching to correct drift in the wheel odometry.</p>
-                    </li>
-                    <li>
-                        <h3>Correct the depth scale</h3>
-                        <p>Depth Anything V2 estimates dense depth from each image. With the camera just 7 cm above the floor, nearby objects initially appeared too far away. We project lidar returns into the image and use the floor geometry as a second reference to correct depth frame by frame.</p>
-                    </li>
-                    <li>
-                        <h3>Build the scene graph</h3>
-                        <p>We export the RGB images, calibrated depth, and corrected poses to DovSG. It uses segmentation masks and CLIP features to describe detections, merges observations across frames into 3D object instances, and infers spatial relationships.</p>
-                    </li>
-                </ol>
+                <h2 id="pipeline">How far away is the bucket?</h2>
+                <p>The camera sits just 7 cm above the floor. From that angle, Depth Anything V2 put the bucket more than a meter too far away. We used the lidar and the known height of the camera to correct the depth of each frame.</p>
+                <div class="image-row">
+                    <figure>
+                        <a href="../img/litemap/lidar.jpg"><img src="../img/litemap/lidar.jpg" width="640" height="480" alt="Lidar returns overlaid on the camera view of a bucket and a bottle" loading="lazy"></a>
+                        <figcaption><strong>1.56 m</strong>Lidar reading</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/raw.jpg"><img src="../img/litemap/raw.jpg" width="640" height="480" alt="Raw depth estimate with the bucket in blue-green" loading="lazy"></a>
+                        <figcaption><strong>2.66 m</strong>Camera alone</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/calibrated.jpg"><img src="../img/litemap/calibrated.jpg" width="640" height="480" alt="Corrected depth map with the bucket in yellow" loading="lazy"></a>
+                        <figcaption><strong>1.58 m</strong>After calibration</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/detections.jpg"><img src="../img/litemap/detections.jpg" width="640" height="480" alt="DovSG outlines and labels the bucket and bottle" loading="lazy"></a>
+                        <figcaption><strong>“Trash can”</strong>Single-frame label</figcaption>
+                    </figure>
+                </div>
+                <div class="plot-row">
+                    <a href="../img/litemap/depth-curve.png"><img src="../img/litemap/depth-curve.png" width="1225" height="664" alt="Estimated depth versus true depth in meters. The fitted curve falls below the dashed line of perfect agreement." loading="lazy"></a>
+                    <div>
+                        <h3>Calibrating each frame</h3>
+                        <p>The lidar measures one horizontal slice. Floor points fill in the area below it. We fit the black curve to both sets of measurements and held back 30% of the points to test the correction.</p>
+                        <p>In the maze, median depth error on held-out lidar points fell from <strong>212% to 2.5%</strong>. In the lab, it was 2.4% within 1.5 m and 11% across all distances after calibration.</p>
+                    </div>
+                </div>
             </section>
+
+            <section aria-labelledby="maps">
+                <h2 id="maps">From wheel tracks to a 3D map</h2>
+                <p>Wheel slip made the same wall appear in several places. We aligned successive lidar scans to correct the robot’s path, fused the depth images into a 3D surface and used DovSG to merge sightings of the same object.</p>
+                <fieldset>
+                    <legend>Choose a room to compare maps</legend>
+                    <input type="radio" name="room" id="maze" checked>
+                    <label for="maze"><img src="../img/litemap/maze.jpg" width="664" height="780" alt="" loading="lazy">Maze</label>
+                    <input type="radio" name="room" id="lab">
+                    <label for="lab"><img src="../img/litemap/lab.jpg" width="624" height="829" alt="" loading="lazy">Lab</label>
+                    <div class="room-view maze-view">
+                        <p>The MBot took 2,370 photos over 16 m. The final map included eight of the ten objects we placed in the maze. Only the basketball and helmet had the right names.</p>
+                        <div class="image-row">
+                            <figure>
+                                <a href="../img/litemap/maze-odometry.png"><img src="../img/litemap/maze-odometry.png" width="816" height="1129" alt="Maze. Overlapping red lidar traces blur the walls along the blue robot path" loading="lazy"></a>
+                                <figcaption>Wheel odometry</figcaption>
+                            </figure>
+                            <figure>
+                                <a href="../img/litemap/maze-matched.png"><img src="../img/litemap/maze-matched.png" width="793" height="1129" alt="Maze. Aligned lidar scans show distinct walls after correcting drift" loading="lazy"></a>
+                                <figcaption>Scan matching</figcaption>
+                            </figure>
+                            <figure>
+                                <a href="../img/litemap/maze-reference.png"><img src="../img/litemap/maze-reference.png" width="1409" height="1759" alt="Maze. Objects identified by hand on the 3D map" loading="lazy"></a>
+                                <figcaption>Human labels</figcaption>
+                            </figure>
+                            <figure>
+                                <a href="../img/litemap/maze-predicted.png"><img src="../img/litemap/maze-predicted.png" width="1409" height="1759" alt="Maze. The bucket is labeled bin, the tape measure yellow and the suitcase is missing." loading="lazy"></a>
+                                <figcaption>LiteMap labels</figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                    <div class="room-view lab-view">
+                        <p>The MBot took 2,413 photos over 23 m. After scan matching and surface fusion, the median distance from the 3D map to the lidar walls fell from 24 cm to 6.4 cm.</p>
+                        <div class="image-row">
+                            <figure>
+                                <a href="../img/litemap/lab-odometry.png"><img src="../img/litemap/lab-odometry.png" width="1047" height="1324" alt="Lab. Overlapping red lidar traces blur the walls along the blue robot path" loading="lazy"></a>
+                                <figcaption>Wheel odometry</figcaption>
+                            </figure>
+                            <figure>
+                                <a href="../img/litemap/lab-matched.png"><img src="../img/litemap/lab-matched.png" width="1077" height="1324" alt="Lab. Aligned lidar scans show distinct walls after correcting drift" loading="lazy"></a>
+                                <figcaption>Scan matching</figcaption>
+                            </figure>
+                            <figure>
+                                <a href="../img/litemap/lab-reference.png"><img src="../img/litemap/lab-reference.png" width="1400" height="2271" alt="Lab. Objects identified by hand on the 3D map" loading="lazy"></a>
+                                <figcaption>Human labels</figcaption>
+                            </figure>
+                            <figure>
+                                <a href="../img/litemap/lab-predicted.png"><img src="../img/litemap/lab-predicted.png" width="1400" height="2271" alt="Lab. A workbench is labeled bunk bed and a cart is labeled bowling ball." loading="lazy"></a>
+                                <figcaption>LiteMap labels</figcaption>
+                            </figure>
+                        </div>
+                    </div>
+                    <p class="case-credit">Open any map for a larger view. On the first two maps, red traces show lidar scans and blue lines show the robot’s path.</p>
+                </fieldset>
+            </section>
+
             <section aria-labelledby="results">
-                <h2 id="results">Results from one room run</h2>
-                <p>On the recorded run <code>room_run1</code>, calibration yielded a reported 2.4% depth error for held-out points within 1.5 m after calibration with the ViT-L model. Across all held-out points, the error was about 11%.</p>
-                <p>The prototype produced 81 object instances and 11 object-on-object relationships. In a small retrieval check, CLIP returned the right kind of object for four of six text queries.</p>
-                <p><a class="text-link" href="https://github.com/shaunak-roy/MultiSG#why-calibration-is-needed">See the calibration method and results</a></p>
+                <h2 id="results">What the robot got right</h2>
+                <p>We reviewed the photos behind all 220 map entries. <strong>213 corresponded to real objects</strong>, including duplicate sightings. Only <strong>81 had the right name</strong>.</p>
+                <div class="plot-row">
+                    <a href="../img/litemap/labels.png"><img src="../img/litemap/labels.png" width="1225" height="324" alt="Lab, 82 entries. 38% correct, 54% wrong, 1% duplicates and 7% spurious. Maze, 138 entries. 36% correct, 48% wrong, 15% duplicates and 1% spurious." loading="lazy"></a>
+                    <div>
+                        <h3>Similar results in both rooms</h3>
+                        <p>The map named 38% of entries correctly in the lab and 36% in the maze. Even after excluding the maze wall panels, it named only 11 of 23 distinct real objects correctly.</p>
+                    </div>
+                </div>
+                <div class="plot-row">
+                    <a href="../img/litemap/bins.png"><img src="../img/litemap/bins.png" width="1225" height="410" alt="Among 57 bin predictions were 27 maze walls or posts, 7 carts, 5 wire cages, 5 bottles or cans, 3 boxes, 2 buckets, 8 other objects and zero bins." loading="lazy"></a>
+                    <div>
+                        <h3>57 predictions, zero actual bins</h3>
+                        <p>Every “bin” or “trash can” label was wrong. The low camera angle hid the tops of many objects, and we always suggested “storage bin” and “trash can” to the detector. Testing each change separately could explain the bias.</p>
+                    </div>
+                </div>
+                <h3>What the MBot saw</h3>
+                <p class="case-credit">Each photo pairs the object’s actual name in bold with the final map label below.</p>
+                <div class="object-grid">
+                    <figure>
+                        <a href="../img/litemap/basketball.jpg"><img src="../img/litemap/basketball.jpg" width="360" height="360" alt="Basketball" loading="lazy"></a>
+                        <figcaption><strong>Basketball</strong>“basketball”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/helmet.jpg"><img src="../img/litemap/helmet.jpg" width="360" height="360" alt="Helmet" loading="lazy"></a>
+                        <figcaption><strong>Helmet</strong>“helmet”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/bucket.jpg"><img src="../img/litemap/bucket.jpg" width="360" height="360" alt="Bucket" loading="lazy"></a>
+                        <figcaption><strong>Bucket</strong>“bin”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/can.jpg"><img src="../img/litemap/can.jpg" width="360" height="360" alt="Soda can" loading="lazy"></a>
+                        <figcaption><strong>Soda can</strong>“trash can”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/towel.jpg"><img src="../img/litemap/towel.jpg" width="360" height="360" alt="Paper towel" loading="lazy"></a>
+                        <figcaption><strong>Paper towel</strong>“sculpture”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/tape.jpg"><img src="../img/litemap/tape.jpg" width="360" height="360" alt="Tape measure" loading="lazy"></a>
+                        <figcaption><strong>Tape measure</strong>“yellow”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/sanitizer.jpg"><img src="../img/litemap/sanitizer.jpg" width="360" height="360" alt="Hand sanitizer" loading="lazy"></a>
+                        <figcaption><strong>Hand sanitizer</strong>“container”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/tag.jpg"><img src="../img/litemap/tag.jpg" width="360" height="360" alt="AprilTag" loading="lazy"></a>
+                        <figcaption><strong>AprilTag</strong>“qr code”</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/suitcase.jpg"><img src="../img/litemap/suitcase.jpg" width="360" height="360" alt="Suitcase" loading="lazy"></a>
+                        <figcaption><strong>Suitcase</strong>Missed</figcaption>
+                    </figure>
+                    <figure>
+                        <a href="../img/litemap/cart.jpg"><img src="../img/litemap/cart.jpg" width="360" height="360" alt="Lab cart" loading="lazy"></a>
+                        <figcaption><strong>Lab cart</strong>“bin”</figcaption>
+                    </figure>
+                </div>
             </section>
             <section aria-labelledby="next">
-                <h2 id="next">Where the map needs work</h2>
-                <p>Some objects appeared as several separate instances, and some large objects were mislabeled. A hand-labeled inventory with object positions would let us measure detection precision, recall, and localization error and test whether better merging reduces duplicates.</p>
+                <h2 id="next">Limitations and next steps</h2>
+                <p>We drove each room once, processed the recordings offline and had one person review the maps. We had no complete inventory of the lab, so we couldn’t count what the robot missed there.</p>
+                <p>Next, we’d test a higher camera position, remove the fixed label suggestions and compare the same route with a depth camera. We’d also try naming each object from its clearest views after building the map.</p>
+                <a class="text-link" href="../documents/LiteMap.pdf">Read the full ROB 535 report (PDF, 2.5 MB)</a>
             </section>
             <p class="back-to-work"><a class="text-link" href="../../index.html#multi-sg">Back to work</a></p>
         </article>

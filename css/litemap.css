@@ -1,0 +1,159 @@
+.case-intro,
+.plot-row {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.project-content img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--border-radius-md);
+}
+
+.project-content section {
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-md);
+}
+
+.project-content h2 {
+  font: 400 var(--text-2xl)/1.1 'Instrument Serif', Georgia, serif;
+}
+
+.plot-row {
+  grid-template-columns: 1.25fr 1fr;
+  margin-block: var(--space-lg);
+}
+
+.plot-row:last-child,
+.plot-row p:last-child {
+  margin-bottom: 0;
+}
+
+.plot-row a,
+figure a {
+  display: block;
+  cursor: zoom-in;
+}
+
+.plot-row a {
+  background: white;
+  padding: var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+}
+
+.image-row,
+.object-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.object-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+figcaption,
+legend {
+  font: 500 0.95rem/1.5 system-ui, sans-serif;
+}
+
+figcaption {
+  margin-block: var(--space-xs);
+  text-align: center;
+}
+
+figcaption strong {
+  display: block;
+  font-size: 1.1rem;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+legend {
+  padding: 0 0 var(--space-xs);
+}
+
+fieldset input {
+  position: absolute;
+  opacity: 0;
+}
+
+fieldset label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  background: white;
+  border: 2px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  cursor: pointer;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.project-content fieldset label img {
+  max-width: 55%;
+  height: clamp(5rem, 13vw, 9rem);
+  object-fit: cover;
+  border-radius: 0;
+}
+
+input:checked + label {
+  color: white;
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
+input:focus-visible + label {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+fieldset > :is(div, p) {
+  grid-column: 1 / -1;
+}
+
+#maze:checked ~ .lab-view,
+#lab:checked ~ .maze-view {
+  display: none;
+}
+
+.room-view img {
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  background: white;
+}
+
+@media (max-width: 800px) {
+  .case-intro,
+  .plot-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+
+  .case-intro img {
+    max-width: 23rem;
+    justify-self: center;
+  }
+
+  .image-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .object-grid {
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  }
+
+  fieldset label {
+    gap: var(--space-xs);
+  }
+}

@@ -644,6 +644,17 @@ a:hover, a:focus {
   line-height: 1.1;
 }
 
+#multi-sg .card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+#multi-sg .button {
+  flex: 1 1 12rem;
+  padding-inline: var(--space-sm);
+}
+
 .project-type {
   color: #843c35;
   font-size: 0.87rem;
